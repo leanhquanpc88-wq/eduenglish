@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Luyện Tập Tiếng Anh Thông Minh - EduEnglish Pro</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Lexend', sans-serif; background-color: #f8fafc; }
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .flashcard { perspective: 1000px; }
+        .flashcard-inner { transition: transform 0.6s; transform-style: preserve-3d; }
+        .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+        .flashcard-front, .flashcard-back { backface-visibility: hidden; }
+        .flashcard-back { transform: rotateY(180deg); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between custom-scroll">
+
+    <!-- HỆ THỐNG THÔNG BÁO TỰ THIẾT KẾ (TOAST NOTIFICATION) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- HỆ THỐNG MODAL DÙNG CHUNG -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 relative animate-bounce-short">
+            <h3 id="modal-title" class="text-xl font-bold text-slate-800 mb-2">Thông báo</h3>
+            <div id="modal-body" class="text-slate-600 mb-6 text-sm">Nội dung...</div>
+            <div id="modal-actions" class="flex justify-end gap-3">
+                <button onclick="closeModal()" class="px-4 py-2 bg-slate-200 text-slate-700 font-medium rounded-xl hover:bg-slate-300 transition">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN HEADER / NAVBAR -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="showSection('landing')">
+                <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white text-xl font-black shadow-lg shadow-indigo-200">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">EduEnglish</span>
+                    <span class="text-xs font-semibold px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-md border border-indigo-100 ml-1">PRO</span>
+                </div>
+            </div>
+
+            <!-- Header Profile / Actions -->
+            <div id="header-auth-tools" class="flex items-center gap-3">
+                <!-- Sẽ được fill bằng JavaScript dựa vào trạng thái Đăng nhập -->
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTAINER CHÍNH -->
+    <main class="flex-grow">
+        
+        <!-- 1. TRANG GIỚI THIỆU (LANDING PAGE) -->
+        <section id="section-landing" class="block">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden bg-gradient-to-b from-indigo-50 via-white to-slate-50 pt-12 pb-20 border-b border-slate-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 mb-6">
+                        <i class="fa-solid fa-sparkles"></i> Nền Tảng Học Tiếng Anh Toàn Diện Thế Hệ Mới
+                    </span>
+                    <h1 class="text-4xl sm:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight mb-6">
+                        Luyện Tập Tiếng Anh Chuẩn Quốc Tế <br class="hidden sm:inline">
+                        <span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">Bứt Phá Điểm Số Dễ Dàng</span>
+                    </h1>
+                    <p class="max-w-3xl mx-auto text-base sm:text-lg text-slate-600 mb-8 leading-relaxed">
+                        Hệ thống học tập thông minh tích hợp bài thi tương tác, thẻ từ vựng thông minh Flashcards, thư viện đề thi THCS-THPT phân cấp cùng lớp học trực tuyến tích hợp công nghệ tương tác thời gian thực.
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <button onclick="openAuthModal('login')" class="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-2xl shadow-xl shadow-indigo-200 hover:shadow-indigo-300 transition flex items-center gap-2">
+                            <i class="fa-solid fa-right-to-bracket"></i> Đăng Nhập Ngay
+                        </button>
+                        <button onclick="openAuthModal('register')" class="px-8 py-3.5 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold rounded-2xl transition flex items-center gap-2">
+                            <i class="fa-solid fa-user-plus"></i> Đăng Ký Tài Khoản
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Grid -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="text-center mb-12">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Tính Năng Nổi Bật Dành Cho Bạn</h2>
+                    <p class="text-slate-500 mt-2">Trải nghiệm phương pháp học chủ động và hiệu quả vượt trội</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                        <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center text-xl mb-6">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Thẻ Từ Vựng Flashcards</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">Tự tạo bộ từ vựng cá nhân, ghi nhớ qua phản xạ 2 mặt thẻ. Nâng cấp VIP để mở khóa kho từ vựng không giới hạn.</p>
+                    </div>
+
+                    <div class="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                        <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-xl mb-6">
+                            <i class="fa-solid fa-file-signature"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Thi & Chấm Điểm Trực Tuyến</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">Làm bài thi trực tiếp với đề bài hiển thị dạng hình ảnh trực quan. Giáo viên chấm bài và trả kết quả tức thì.</p>
+                    </div>
+
+                    <div class="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                        <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center text-xl mb-6">
+                            <i class="fa-solid fa-video"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Lớp Học Online Tương Tác</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">Tích hợp bật/tắt Mic/Cam, Chia sẻ màn hình, Trò chuyện tốc độ cao (0.2s), Giơ tay phát biểu & Trao thưởng Cup vinh danh.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. TRANG DASHBOARD BẢNG ĐIỀU KHIỂN (HỌC SINH & GIÁO VIÊN) -->
+        <section id="section-app" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- User Status Header -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 mb-8 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <img id="app-user-avatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=User" class="w-16 h-16 rounded-2xl border-2 border-indigo-100 bg-indigo-50" alt="Avatar">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 id="app-user-name" class="text-xl font-bold text-slate-900">Tên Học Sinh</h2>
+                            <span id="app-user-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700 border border-amber-200">
+                                <i class="fa-solid fa-crown mr-1"></i> VIP MEMBER
+                            </span>
+                        </div>
+                        <p id="app-user-role" class="text-sm text-slate-500">Tài khoản Học sinh • Lớp 9A1</p>
+                    </div>
+                </div>
+                <!-- Action Quick Tools -->
+                <div class="flex items-center gap-3">
+                    <button onclick="openVIPModal()" id="btn-upgrade-vip" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold rounded-xl text-sm shadow-md hover:opacity-95 transition flex items-center gap-2">
+                        <i class="fa-solid fa-key"></i> Nhập Mã VIP
+                    </button>
+                    <button onclick="switchTab('tab-profile')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-gear"></i> Cài Đặt
+                    </button>
+                </div>
+            </div>
+
+            <!-- TABS NAVIGATION BAR -->
+            <div class="flex border-b border-slate-200 mb-8 overflow-x-auto custom-scroll gap-2" id="navigation-tabs">
+                <!-- Sẽ tự động render tùy thuộc vào Vai trò Admin hay Học sinh -->
+            </div>
+
+            <!-- NOFIFICATION BANNER TỰ THIẾT KẾ -->
+            <div id="student-notification-area" class="mb-6 hidden"></div>
+
+            <!-- ================= TAB CONTENT AREAS ================= -->
+            
+            <!-- TAB 1: QUẢN LÝ HỌC SINH & LỚP & MÃ VIP (ADMIN ONLY) -->
+            <div id="tab-admin-management" class="tab-content hidden space-y-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Quản lý Học sinh & Thêm Học sinh -->
+                    <div class="md:col-span-2 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-users text-indigo-600 mr-2"></i>Danh Sách Học Sinh</h3>
+                            <button onclick="openAddStudentModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm rounded-xl transition flex items-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Thêm Học Sinh
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm text-slate-600">
+                                <thead class="bg-slate-50 text-slate-700 font-semibold uppercase text-xs">
+                                    <tr>
+                                        <th class="p-3">Họ tên / Username</th>
+                                        <th class="p-3">Gói</th>
+                                        <th class="p-3">Lớp</th>
+                                        <th class="p-3 text-right">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-students-list" class="divide-y divide-slate-100">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Quản lý Mã VIP & Lớp Học -->
+                    <div class="space-y-6">
+                        <!-- Tạo Mã VIP -->
+                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                            <h3 class="text-lg font-bold text-slate-900 mb-4"><i class="fa-solid fa-ticket text-amber-500 mr-2"></i>Tạo Mã Kích Hoạt VIP</h3>
+                            <div class="flex gap-2 mb-4">
+                                <button onclick="generateVIPCode()" class="flex-grow py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm rounded-xl transition shadow-md shadow-amber-100">
+                                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Sinh Mã Mới
+                                </button>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                <p class="text-xs text-slate-500 mb-2">Các mã VIP khả dụng:</p>
+                                <div id="vip-codes-list" class="flex flex-wrap gap-2 max-h-32 overflow-y-auto custom-scroll">
+                                    <!-- VIP Codes -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Thêm & Xếp Lớp -->
+                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                            <h3 class="text-lg font-bold text-slate-900 mb-4"><i class="fa-solid fa-school text-emerald-600 mr-2"></i>Tạo Lớp Học Mới</h3>
+                            <div class="flex gap-2">
+                                <input type="text" id="input-new-class-name" placeholder="Tên lớp (Ví dụ: Lớp 9A1)" class="flex-grow px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <button onclick="addNewClass()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition">
+                                    Thêm
+                                </button>
+                            </div>
+                            <div id="classes-list-tags" class="flex flex-wrap gap-2 mt-4">
+                                <!-- Classes list -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: LUYỆN NGHE (LISTENING PRACTICE) -->
+            <div id="tab-listening" class="tab-content hidden space-y-6">
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-headphones text-indigo-600 mr-2"></i>Luyện Nghe Tiếng Anh (English Listening Practice)</h3>
+                            <p class="text-sm text-slate-500">Tích hợp các nguồn nghe trực tuyến chuẩn British Council / BBC Learning English</p>
+                        </div>
+                        <div id="admin-add-listening-btn" class="hidden">
+                            <button onclick="openAddListeningModal()" class="px-4 py-2 bg-indigo-600 text-white font-medium text-sm rounded-xl hover:bg-indigo-700 transition">
+                                <i class="fa-solid fa-plus"></i> Thêm Bài Nghe Mới
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="listening-topics-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Dynamic Listening Cards -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: FLASHCARD TỪ VỰNG THÔNG MINH -->
+            <div id="tab-flashcard" class="tab-content hidden space-y-6">
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-clone text-purple-600 mr-2"></i>Ghi Nhớ Từ Vựng Bằng Flashcard</h3>
+                            <p id="flashcard-quota-info" class="text-sm text-slate-500">Tải khoản Free Trial được tạo tối đa 2 bộ (Mỗi bộ 10 từ).</p>
+                        </div>
+                        <button onclick="openCreateDeckModal()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-medium text-sm rounded-xl transition flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i> Tạo Bộ Flashcard Mới
+                        </button>
+                    </div>
+
+                    <!-- Danh sách Bộ Flashcard -->
+                    <div id="flashcard-decks-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Flashcard decks dynamic -->
+                    </div>
+                </div>
+
+                <!-- View Flashcard Modal / Interface -->
+                <div id="flashcard-viewer" class="hidden bg-slate-900 text-white p-8 rounded-3xl shadow-2xl text-center relative">
+                    <button onclick="closeFlashcardViewer()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-xl">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <h4 id="viewer-deck-title" class="text-xl font-bold mb-2">Bộ từ vựng</h4>
+                    <p id="viewer-progress" class="text-sm text-slate-400 mb-8">Từ 1 / 10</p>
+
+                    <div id="active-flashcard" class="flashcard w-full max-w-md h-64 mx-auto cursor-pointer mb-8" onclick="this.classList.toggle('flipped')">
+                        <div class="flashcard-inner relative w-full h-full text-center">
+                            <div class="flashcard-front absolute w-full h-full bg-slate-800 border-2 border-purple-500/50 rounded-3xl flex flex-col items-center justify-center p-6 shadow-xl">
+                                <span class="text-xs font-semibold text-purple-400 uppercase tracking-widest mb-2">Tiếng Anh</span>
+                                <h3 id="card-front-text" class="text-3xl font-extrabold text-white">Vocabulary</h3>
+                                <p class="text-xs text-slate-400 mt-4"><i class="fa-solid fa-rotate mr-1"></i> Chạm để xoay thẻ xem nghĩa</p>
+                            </div>
+                            <div class="flashcard-back absolute w-full h-full bg-gradient-to-br from-purple-900 to-indigo-900 border-2 border-purple-400 rounded-3xl flex flex-col items-center justify-center p-6 shadow-xl">
+                                <span class="text-xs font-semibold text-purple-300 uppercase tracking-widest mb-2">Tiếng Việt</span>
+                                <h3 id="card-back-text" class="text-2xl font-bold text-white">Nghĩa của từ</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-center items-center gap-4">
+                        <button onclick="prevCard()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-sm font-medium transition"><i class="fa-solid fa-arrow-left mr-2"></i> Từ trước</button>
+                        <button onclick="nextCard()" class="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-sm font-medium transition">Từ tiếp <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: THI BÀI TẬP GV GIAO (ẢNH ĐỀ THI + Ô LÀM BÀI SEPARATE) -->
+            <div id="tab-exams" class="tab-content hidden space-y-6">
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-file-pen text-amber-600 mr-2"></i>Bài Kiểm Tra Từ Giáo Viên</h3>
+                            <p class="text-sm text-slate-500">Xem hình ảnh đề thi, điền câu trả lời và gửi bài trực tiếp cho Giáo viên chấm điểm</p>
+                        </div>
+                        <div id="admin-create-exam-btn" class="hidden">
+                            <button onclick="openCreateTestModal()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-medium text-sm rounded-xl transition flex items-center gap-2">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> Đăng Đề Thi Mới
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Teacher View: Chấm Bài -->
+                    <div id="teacher-grading-section" class="hidden mb-8 border-b border-slate-200 pb-8">
+                        <h4 class="font-bold text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-clipboard-check text-indigo-600"></i> Bài Nộp Cần Chấm Điểm</h4>
+                        <div id="submissions-to-grade-list" class="space-y-4">
+                            <!-- Dynamic Submissions List -->
+                        </div>
+                    </div>
+
+                    <!-- Student View: Danh Sách Đề Thi -->
+                    <div id="tests-available-list" class="grid grid-cols-1 gap-6">
+                        <!-- Dynamic Test Items -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: THI THỬ THCS & THPT (LỚP 6 - 12) -->
+            <div id="tab-mock-tests" class="tab-content hidden space-y-6">
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-book-bookmark text-emerald-600 mr-2"></i>Kho Đề Thi Thử Phân Cấp (Lớp 6 - 12)</h3>
+                            <p class="text-sm text-slate-500">Đề thi chọn lọc theo chuẩn chương trình GDPT môn Tiếng Anh</p>
+                        </div>
+                        <!-- Bộ lọc khối lớp -->
+                        <div class="flex items-center gap-2">
+                            <label class="text-sm font-medium text-slate-600">Khối lớp:</label>
+                            <select id="filter-grade-select" onchange="filterMockTests()" class="px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="all">Tất Cả Khối Lớp</option>
+                                <option value="6">Khối Lớp 6</option>
+                                <option value="7">Khối Lớp 7</option>
+                                <option value="8">Khối Lớp 8</option>
+                                <option value="9">Khối Lớp 9</option>
+                                <option value="10">Khối Lớp 10</option>
+                                <option value="11">Khối Lớp 11</option>
+                                <option value="12">Khối Lớp 12</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="mock-tests-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Mock test items -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 6: LỚP HỌC ONLINE TƯƠNG TÁC THỜI GIAN THỰC -->
+            <div id="tab-online-class" class="tab-content hidden space-y-6">
+                <div class="bg-slate-900 rounded-3xl p-6 text-white shadow-2xl border border-slate-800">
+                    <!-- Class Header Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800">
+                        <div class="flex items-center gap-3">
+                            <span class="w-3 h-3 bg-red-500 rounded-full animate-ping"></span>
+                            <h3 class="font-bold text-lg">Lớp Học Trực Tuyến: Tiếng Anh Giao Tiếp & Luyện Thi</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs bg-slate-800 px-3 py-1.5 rounded-full text-slate-300"><i class="fa-solid fa-users mr-1"></i> Sĩ số: <strong id="class-online-count">12</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Main Live Stream Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 my-6">
+                        <!-- Video Display Area (2 Cols) -->
+                        <div class="lg:col-span-2 space-y-4">
+                            <!-- Main Video Box -->
+                            <div class="relative bg-slate-950 aspect-video rounded-2xl overflow-hidden border border-slate-800 flex items-center justify-center group">
+                                <video id="main-video-stream" autoplay playsinline class="w-full h-full object-cover hidden"></video>
+                                <div id="video-placeholder" class="text-center p-6">
+                                    <div class="w-20 h-20 bg-indigo-600/20 text-indigo-400 rounded-full flex items-center justify-center text-3xl mx-auto mb-4 border border-indigo-500/30">
+                                        <i class="fa-solid fa-chalkboard-user"></i>
+                                    </div>
+                                    <p class="text-slate-400 text-sm">Camera hiện đang tắt hoặc chưa khởi chạy chia sẻ màn hình</p>
+                                </div>
+
+                                <!-- Overlay badge -->
+                                <div class="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-md px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-2">
+                                    <i class="fa-solid fa-crown text-amber-400"></i> Giảng viên / Admin (Host)
+                                </div>
+                            </div>
+
+                            <!-- Live Controls Bar -->
+                            <div class="bg-slate-800/90 backdrop-blur p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+                                <!-- Student & Admin Media Toggles -->
+                                <div class="flex items-center gap-2">
+                                    <button id="btn-toggle-mic" onclick="toggleMic()" class="w-11 h-11 bg-slate-700 hover:bg-slate-600 rounded-xl flex items-center justify-center text-white transition">
+                                        <i class="fa-solid fa-microphone"></i>
+                                    </button>
+                                    <button id="btn-toggle-cam" onclick="toggleCam()" class="w-11 h-11 bg-slate-700 hover:bg-slate-600 rounded-xl flex items-center justify-center text-white transition">
+                                        <i class="fa-solid fa-video"></i>
+                                    </button>
+                                    <!-- Student raise hand -->
+                                    <button id="btn-raise-hand" onclick="raiseHand()" class="px-4 h-11 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-semibold text-sm rounded-xl border border-amber-500/30 transition flex items-center gap-2">
+                                        <i class="fa-solid fa-hand"></i> Giơ Tay
+                                    </button>
+                                </div>
+
+                                <!-- Admin Exclusive Controls -->
+                                <div id="admin-live-controls" class="hidden flex items-center gap-2 border-l border-slate-700 pl-3">
+                                    <button onclick="shareScreen()" class="px-3 h-11 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs rounded-xl transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-desktop"></i> Chia Sẻ Màn Hình
+                                    </button>
+                                    <button onclick="awardCupToAll()" class="px-3 h-11 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-trophy"></i> Thưởng Cúp
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chat & Live Interactions (1 Col) -->
+                        <div class="bg-slate-800/50 rounded-2xl border border-slate-800 flex flex-col h-[450px]">
+                            <div class="p-3 border-b border-slate-800 font-bold text-xs uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                                <span><i class="fa-solid fa-comments mr-1"></i> Trò Chuyện Lớp Học</span>
+                                <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded">Độ trễ: ~0.2s</span>
+                            </div>
+
+                            <!-- Chat Messages Area -->
+                            <div id="live-chat-messages" class="flex-grow p-4 overflow-y-auto space-y-3 custom-scroll text-sm">
+                                <div class="bg-slate-800 p-2.5 rounded-xl text-xs">
+                                    <span class="font-bold text-indigo-400">Hệ Thống:</span> Chào mừng bạn đến với phòng học trực tuyến! Hãy bật mic khi được giảng viên yêu cầu.
+                                </div>
+                            </div>
+
+                            <!-- Chat Input Box -->
+                            <div class="p-3 border-t border-slate-800 flex gap-2">
+                                <input type="text" id="live-chat-input" placeholder="Nhập tin nhắn..." class="flex-grow bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" onkeypress="if(event.key==='Enter') sendChatMessage()">
+                                <button onclick="sendChatMessage()" class="w-10 h-10 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl flex items-center justify-center transition">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 7: CÀI ĐẶT TÀI KHOẢN (ĐỔI AVATAR, USERNAME, PASS) -->
+            <div id="tab-profile" class="tab-content hidden max-w-2xl mx-auto">
+                <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
+                    <h3 class="text-xl font-bold text-slate-900 mb-6"><i class="fa-solid fa-user-gear text-indigo-600 mr-2"></i>Thay Đổi Thông Tin Cá Nhân</h3>
+                    
+                    <form onsubmit="saveUserProfile(event)" class="space-y-5">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Ảnh Đại Diện (URL Hình Ảnh)</label>
+                            <input type="text" id="profile-avatar-url" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Họ & Tên Hiển Thị</label>
+                            <input type="text" id="profile-fullname" required class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Mật Khẩu Mới (Để trống nếu không đổi)</label>
+                            <input type="password" id="profile-new-pass" placeholder="••••••••" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+
+                        <div class="pt-4">
+                            <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-200 transition">
+                                <i class="fa-solid fa-floppy-disk mr-2"></i> Lưu Thay Đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- AUTH MODAL (LOGIN / REGISTER / FORGOT PASSWORD) -->
+    <div id="modal-auth" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 relative border border-slate-100">
+            <button onclick="closeAuthModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- FORM ĐĂNG NHẬP -->
+            <div id="auth-form-login">
+                <h3 class="text-2xl font-bold text-slate-900 mb-1">Đăng Nhập</h3>
+                <p class="text-slate-500 text-sm mb-6">Nhập tài khoản để tiếp tục bài học</p>
+
+                <form onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tên đăng nhập / Email</label>
+                        <input type="text" id="login-username" required class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Mật khẩu</label>
+                        <input type="password" id="login-password" required class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <label class="flex items-center text-slate-600 cursor-pointer">
+                            <input type="checkbox" class="rounded border-slate-300 text-indigo-600 mr-2"> Ghi nhớ
+                        </label>
+                        <a href="#" onclick="switchAuthView('forgot')" class="text-indigo-600 hover:underline font-semibold">Quên mật khẩu?</a>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-200 transition">
+                        Đăng Nhập
+                    </button>
+                </form>
+                <p class="text-xs text-center text-slate-500 mt-6">Chưa có tài khoản? <a href="#" onclick="switchAuthView('register')" class="text-indigo-600 font-bold hover:underline">Đăng ký ngay</a></p>
+            </div>
+
+            <!-- FORM ĐĂNG KÝ -->
+            <div id="auth-form-register" class="hidden">
+                <h3 class="text-2xl font-bold text-slate-900 mb-1">Đăng Ký Tài Khoản</h3>
+                <p class="text-slate-500 text-sm mb-6">Tạo tài khoản học sinh trải nghiệm Free Trial</p>
+
+                <form onsubmit="handleRegister(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Họ & Tên</label>
+                        <input type="text" id="reg-fullname" required class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tên Đăng Nhập</label>
+                        <input type="text" id="reg-username" required class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email Khôi Phục</label>
+                        <input type="email" id="reg-email" required class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Mật khẩu</label>
+                        <input type="password" id="reg-password" required class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-200 transition">
+                        Tạo Tài Khoản
+                    </button>
+                </form>
+                <p class="text-xs text-center text-slate-500 mt-6">Đã có tài khoản? <a href="#" onclick="switchAuthView('login')" class="text-indigo-600 font-bold hover:underline">Đăng nhập</a></p>
+            </div>
+
+            <!-- FORM QUÊN MẬT KHẨU (GỬI MÃ 4 SỐ) -->
+            <div id="auth-form-forgot" class="hidden">
+                <h3 class="text-2xl font-bold text-slate-900 mb-1">Khôi Phục Mật Khẩu</h3>
+                <p class="text-slate-500 text-sm mb-6">Mã OTP 4 chữ số sẽ được mô phỏng gửi về Email của bạn</p>
+
+                <div id="forgot-step-1">
+                    <div class="mb-4">
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email Đã Đăng Ký</label>
+                        <input type="email" id="forgot-email" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <button onclick="sendOTPCode()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition">
+                        Gửi Mã Xác Nhận
+                    </button>
+                </div>
+
+                <div id="forgot-step-2" class="hidden space-y-4">
+                    <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
+                        <i class="fa-solid fa-circle-info mr-1"></i> Mã OTP 4 số mô phỏng của bạn là: <strong id="simulated-otp" class="text-sm text-red-600 font-black">1234</strong>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nhập Mã OTP 4 Chữ Số</label>
+                        <input type="text" maxlength="4" id="forgot-otp-input" placeholder="1234" class="w-full text-center text-2xl font-bold tracking-widest px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Mật Khẩu Mới</label>
+                        <input type="password" id="forgot-new-pass" class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <button onclick="resetPasswordWithOTP()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition">
+                        Xác Nhận Đổi Mật Khẩu
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12">
+        <p>© 2026 EduEnglish Pro. Hệ thống học tiếng Anh trực tuyến hiện đại.</p>
+    </footer>
+
+    <!-- JAVASCRIPT HỆ THỐNG XỬ LÝ TOÀN BỘ TÍNH NĂNG -->
+    <script>
+        /* ================= 1. DỮ LIỆU KHỞI TẠO & LOCALSTORAGE ================= */
+        const DB_KEY = 'EDU_ENGLISH_DB_V1';
+
+        const initialDatabase = {
+            users: [
+                { id: 'usr_admin', username: 'admin', password: '123', fullname: 'Giáo Viên Quản Trị', role: 'admin', plan: 'vip', avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=Teacher', classId: '' },
+                { id: 'usr_1', username: 'hs_free', password: '123', fullname: 'Nguyễn Văn A', role: 'student', plan: 'free', avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=StudentA', classId: 'Lớp 9A1' },
+                { id: 'usr_2', username: 'hs_vip', password: '123', fullname: 'Trần Thị B', role: 'student', plan: 'vip', avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=StudentB', classId: 'Lớp 9A1' }
+            ],
+            classes: ['Lớp 6A', 'Lớp 7A', 'Lớp 8A', 'Lớp 9A1'],
+            vipCodes: ['VIP999', 'ENGLISH2026'],
+            listeningList: [
+                { id: 'lis_1', title: 'Everyday Conversations - At the Airport', level: 'Basic', embedUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ' },
+                { id: 'lis_2', title: 'BBC 6 Minute English - Climate Change', level: 'Intermediate', embedUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ' }
+            ],
+            flashcards: [
+                { id: 'deck_1', userId: 'usr_1', title: 'Tên Từ Vựng Đời Sống', words: [{ en: 'Acknowledge', vi: 'Thừa nhận' }, { en: 'Benevolent', vi: 'Rộng lượng' }] }
+            ],
+            tests: [
+                { id: 'test_1', title: 'Bài Kiểm Tra 1 Tiết - Tiếng Anh 9', imageUrl: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800&auto=format&fit=crop&q=60', createdBy: 'admin' }
+            ],
+            submissions: [], // { id, testId, studentId, studentAnswers, score: null, graded: false }
+            mockTests: [
+                { id: 'm_6', grade: '6', title: 'Đề Thi Học Kỳ 1 Tiếng Anh Lớp 6', downloadUrl: '#' },
+                { id: 'm_9', grade: '9', title: 'Đề Thi Vào 10 Chuyên Tiếng Anh Lớp 9', downloadUrl: '#' },
+                { id: 'm_12', grade: '12', title: 'Bộ Đề Thi Thử THPT Quốc Gia Lớp 12', downloadUrl: '#' }
+            ]
+        };
+
+        // Initialize LocalStorage
+        function getDB() {
+            const data = localStorage.getItem(DB_KEY);
+            return data ? JSON.parse(data) : initialDatabase;
+        }
+
+        function saveDB(db) {
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+        }
+
+        if (!localStorage.getItem(DB_KEY)) {
+            saveDB(initialDatabase);
+        }
+
+        let currentUser = null;
+        let generatedOTP = null;
+
+        /* ================= 2. QUẢN LÝ THÔNG BÁO TỰ THIẾT KẾ ================= */
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const bgColors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+
+            toast.className = `pointer-events-auto px-5 py-3 rounded-2xl shadow-xl font-medium text-sm flex items-center gap-3 transition duration-300 transform translate-y-2 opacity-0 ${bgColors[type] || bgColors.info}`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>${msg}</span>`;
+
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function showModal(title, bodyHtml) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-body').innerHTML = bodyHtml;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        /* ================= 3. ĐIỀU HƯỚNG TABS & GIAO DIỆN ================= */
+        function showSection(sectionId) {
+            document.getElementById('section-landing').classList.add('hidden');
+            document.getElementById('section-app').classList.add('hidden');
+            
+            if (sectionId === 'landing') {
+                document.getElementById('section-landing').classList.remove('hidden');
+            } else {
+                document.getElementById('section-app').classList.remove('hidden');
+            }
+            renderHeader();
+        }
+
+        function renderHeader() {
+            const tools = document.getElementById('header-auth-tools');
+            if (currentUser) {
+                tools.innerHTML = `
+                    <span class="text-sm font-semibold text-slate-700 hidden sm:inline">${currentUser.fullname}</span>
+                    <button onclick="logout()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> Đăng Xuất
+                    </button>
+                `;
+            } else {
+                tools.innerHTML = `
+                    <button onclick="openAuthModal('login')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition">
+                        Đăng Nhập
+                    </button>
+                `;
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('bg-indigo-600', 'text-white');
+                el.classList.add('bg-white', 'text-slate-600');
+            });
+
+            const activeContent = document.getElementById(tabId);
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            
+            if (activeContent) activeContent.classList.remove('hidden');
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-white', 'text-slate-600');
+                activeBtn.classList.add('bg-indigo-600', 'text-white');
+            }
+        }
+
+        /* ================= 4. AUTHENTICATION & KHÔI PHỤC MẬT KHẨU ================= */
+        function openAuthModal(view = 'login') {
+            document.getElementById('modal-auth').classList.remove('hidden');
+            switchAuthView(view);
+        }
+
+        function closeAuthModal() {
+            document.getElementById('modal-auth').classList.add('hidden');
+        }
+
+        function switchAuthView(view) {
+            document.getElementById('auth-form-login').classList.add('hidden');
+            document.getElementById('auth-form-register').classList.add('hidden');
+            document.getElementById('auth-form-forgot').classList.add('hidden');
+
+            if (view === 'login') document.getElementById('auth-form-login').classList.remove('hidden');
+            if (view === 'register') document.getElementById('auth-form-register').classList.remove('hidden');
+            if (view === 'forgot') {
+                document.getElementById('auth-form-forgot').classList.remove('hidden');
+                document.getElementById('forgot-step-1').classList.remove('hidden');
+                document.getElementById('forgot-step-2').classList.add('hidden');
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value.trim();
+
+            const db = getDB();
+            const user = db.users.find(x => (x.username === u || x.email === u) && x.password === p);
+
+            if (user) {
+                currentUser = user;
+                closeAuthModal();
+                showToast(`Chào mừng ${user.fullname} đã trở lại!`, 'success');
+                initAppDashboard();
+            } else {
+                showToast('Tên đăng nhập hoặc mật khẩu không chính xác!', 'error');
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const fullname = document.getElementById('reg-fullname').value.trim();
+            const username = document.getElementById('reg-username').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+
+            const db = getDB();
+            if (db.users.some(x => x.username === username)) {
+                showToast('Tên đăng nhập đã tồn tại!', 'error');
+                return;
+            }
+
+            const newUser = {
+                id: 'usr_' + Date.now(),
+                username,
+                password,
+                fullname,
+                email,
+                role: 'student',
+                plan: 'free',
+                avatar: `https://api.dicebear.com/7.x/bottts/svg?seed=${username}`,
+                classId: 'Chưa xếp lớp'
+            };
+
+            db.users.push(newUser);
+            saveDB(db);
+
+            currentUser = newUser;
+            closeAuthModal();
+            showToast('Đăng ký thành công tài khoản Free Trial!', 'success');
+            initAppDashboard();
+        }
+
+        function sendOTPCode() {
+            const email = document.getElementById('forgot-email').value.trim();
+            if (!email) { showToast('Vui lòng nhập Email!', 'warning'); return; }
+
+            generatedOTP = Math.floor(1000 + Math.random() * 9000).toString();
+            document.getElementById('simulated-otp').innerText = generatedOTP;
+            document.getElementById('forgot-step-1').classList.add('hidden');
+            document.getElementById('forgot-step-2').classList.remove('hidden');
+            showToast('Mã OTP 4 số đã gửi thành công!', 'info');
+        }
+
+        function resetPasswordWithOTP() {
+            const otp = document.getElementById('forgot-otp-input').value.trim();
+            const newPass = document.getElementById('forgot-new-pass').value.trim();
+
+            if (otp !== generatedOTP) {
+                showToast('Mã OTP 4 chữ số không chính xác!', 'error');
+                return;
+            }
+            if (!newPass) {
+                showToast('Vui lòng nhập mật khẩu mới!', 'warning');
+                return;
+            }
+
+            const email = document.getElementById('forgot-email').value.trim();
+            const db = getDB();
+            const user = db.users.find(x => x.email === email || x.username === email);
+            
+            if (user) {
+                user.password = newPass;
+                saveDB(db);
+                showToast('Đổi mật khẩu thành công! Hãy đăng nhập.', 'success');
+                switchAuthView('login');
+            } else {
+                showToast('Không tìm thấy tài khoản tương ứng!', 'error');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            showSection('landing');
+            showToast('Đã đăng xuất tài khoản', 'info');
+        }
+
+        /* ================= 5. HỆ THỐNG DASHBOARD & LOAD DỮ LIỆU ================= */
+        function initAppDashboard() {
+            showSection('app');
+
+            // Render Header Info
+            document.getElementById('app-user-avatar').src = currentUser.avatar;
+            document.getElementById('app-user-name').innerText = currentUser.fullname;
+            document.getElementById('app-user-role').innerText = `${currentUser.role === 'admin' ? 'Tài khoản Quản trị viên' : 'Học sinh'} • ${currentUser.classId || 'Chưa xếp lớp'}`;
+
+            const badge = document.getElementById('app-user-badge');
+            if (currentUser.plan === 'vip') {
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700 border border-amber-200';
+                badge.innerHTML = '<i class="fa-solid fa-crown mr-1"></i> VIP MEMBER';
+            } else {
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200';
+                badge.innerHTML = 'FREE TRIAL';
+            }
+
+            // Render Tabs
+            renderNavigationTabs();
+
+            // Load Content
+            renderAdminManagement();
+            renderListeningList();
+            renderFlashcards();
+            renderExamsSection();
+            renderMockTests();
+            checkStudentNotifications();
+        }
+
+        function renderNavigationTabs() {
+            const tabsContainer = document.getElementById('navigation-tabs');
+            let tabsHtml = '';
+
+            if (currentUser.role === 'admin') {
+                tabsHtml += `
+                    <button id="btn-tab-admin-management" onclick="switchTab('tab-admin-management')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-indigo-600 text-white transition flex items-center gap-2">
+                        <i class="fa-solid fa-users-gear"></i> Quản Lý Học Sinh & Lớp
+                    </button>
+                `;
+            }
+
+            tabsHtml += `
+                <button id="btn-tab-listening" onclick="switchTab('tab-listening')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200 transition flex items-center gap-2">
+                    <i class="fa-solid fa-headphones"></i> Bài Tập Nghe
+                </button>
+                <button id="btn-tab-flashcard" onclick="switchTab('tab-flashcard')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200 transition flex items-center gap-2">
+                    <i class="fa-solid fa-clone"></i> Flashcard
+                </button>
+                <button id="btn-tab-exams" onclick="switchTab('tab-exams')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200 transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-signature"></i> Thi Bài Tập
+                </button>
+                <button id="btn-tab-mock-tests" onclick="switchTab('tab-mock-tests')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200 transition flex items-center gap-2">
+                    <i class="fa-solid fa-folder-open"></i> Thi Thử (Lớp 6-12)
+                </button>
+                <button id="btn-tab-online-class" onclick="switchTab('tab-online-class')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200 transition flex items-center gap-2">
+                    <i class="fa-solid fa-video text-red-500"></i> Lớp Học Online
+                </button>
+            `;
+
+            tabsContainer.innerHTML = tabsHtml;
+
+            // Switch default tab
+            if (currentUser.role === 'admin') {
+                switchTab('tab-admin-management');
+                document.getElementById('admin-create-exam-btn').classList.remove('hidden');
+                document.getElementById('teacher-grading-section').classList.remove('hidden');
+                document.getElementById('admin-live-controls').classList.remove('hidden');
+            } else {
+                switchTab('tab-listening');
+            }
+        }
+
+        /* ================= 6. CHỨC NĂNG ADMIN: QUẢN LÝ HS, LỚP & MÃ VIP ================= */
+        function renderAdminManagement() {
+            if (currentUser.role !== 'admin') return;
+            const db = getDB();
+
+            // Render Học Sinh
+            const tbody = document.getElementById('table-students-list');
+            tbody.innerHTML = db.users.filter(u => u.role === 'student').map(u => `
+                <tr>
+                    <td class="p-3 font-medium text-slate-800 flex items-center gap-2">
+                        <img src="${u.avatar}" class="w-7 h-7 rounded-full bg-slate-100">
+                        <div>
+                            <div>${u.fullname}</div>
+                            <div class="text-xs text-slate-400">@${u.username}</div>
+                        </div>
+                    </td>
+                    <td class="p-3">
+                        <span class="px-2 py-0.5 text-xs rounded-full font-bold ${u.plan === 'vip' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}">
+                            ${u.plan.toUpperCase()}
+                        </span>
+                    </td>
+                    <td class="p-3">${u.classId || 'Chưa xếp'}</td>
+                    <td class="p-3 text-right">
+                        <button onclick="assignStudentClass('${u.id}')" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-600 px-2.5 py-1 rounded-lg font-semibold mr-1">
+                            Xếp Lớp
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Render VIP Codes
+            const vipContainer = document.getElementById('vip-codes-list');
+            vipContainer.innerHTML = db.vipCodes.map(code => `
+                <span class="px-2.5 py-1 bg-amber-100 text-amber-800 rounded-lg text-xs font-mono font-bold border border-amber-200">
+                    ${code}
+                </span>
+            `).join('');
+
+            // Render Classes
+            const classContainer = document.getElementById('classes-list-tags');
+            classContainer.innerHTML = db.classes.map(c => `
+                <span class="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-semibold">
+                    <i class="fa-solid fa-users text-xs mr-1"></i> ${c}
+                </span>
+            `).join('');
+        }
+
+        function generateVIPCode() {
+            const db = getDB();
+            const newCode = 'VIP_' + Math.random().toString(36).substring(2, 7).toUpperCase();
+            db.vipCodes.push(newCode);
+            saveDB(db);
+            renderAdminManagement();
+            showToast(`Đã tạo mã VIP mới: ${newCode}`, 'success');
+        }
+
+        function addNewClass() {
+            const name = document.getElementById('input-new-class-name').value.trim();
+            if (!name) return;
+            const db = getDB();
+            if (!db.classes.includes(name)) {
+                db.classes.push(name);
+                saveDB(db);
+                renderAdminManagement();
+                document.getElementById('input-new-class-name').value = '';
+                showToast(`Đã thêm lớp học: ${name}`, 'success');
+            }
+        }
+
+        function assignStudentClass(studentId) {
+            const db = getDB();
+            const student = db.users.find(u => u.id === studentId);
+            if (!student) return;
+
+            const selectedClass = prompt(`Chọn lớp mới cho ${student.fullname} (${db.classes.join(', ')}):`, student.classId);
+            if (selectedClass) {
+                student.classId = selectedClass;
+                saveDB(db);
+                renderAdminManagement();
+                showToast('Đã cập nhật lớp thành công!', 'success');
+            }
+        }
+
+        function openVIPModal() {
+            const code = prompt('Nhập mã kích hoạt VIP nhận từ Giáo viên:');
+            if (code) {
+                const db = getDB();
+                const idx = db.vipCodes.indexOf(code.trim().toUpperCase());
+                if (idx !== -1) {
+                    db.vipCodes.splice(idx, 1);
+                    const user = db.users.find(u => u.id === currentUser.id);
+                    user.plan = 'vip';
+                    currentUser.plan = 'vip';
+                    saveDB(db);
+                    initAppDashboard();
+                    showToast('Chúc mừng! Bạn đã nâng cấp tài khoản lên VIP thành công!', 'success');
+                } else {
+                    showToast('Mã VIP không tồn tại hoặc đã được sử dụng!', 'error');
+                }
+            }
+        }
+
+        /* ================= 7. TÍNH NĂNG BÀI TẬP NGHE ================= */
+        function renderListeningList() {
+            const db = getDB();
+            const grid = document.getElementById('listening-topics-grid');
+            grid.innerHTML = db.listeningList.map(item => `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden p-4 shadow-sm hover:shadow-md transition">
+                    <div class="aspect-video bg-slate-900 rounded-xl overflow-hidden mb-3">
+                        <iframe class="w-full h-full" src="${item.embedUrl}" title="${item.title}" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                    <span class="px-2 py-0.5 bg-indigo-100 text-indigo-700 font-bold text-[10px] uppercase rounded">${item.level}</span>
+                    <h4 class="font-bold text-slate-800 mt-2 text-base">${item.title}</h4>
+                </div>
+            `).join('');
+        }
+
+        /* ================= 8. TÍNH NĂNG FLASHCARD (FREE & VIP LIMIT) ================= */
+        let activeDeck = null;
+        let currentCardIndex = 0;
+
+        function renderFlashcards() {
+            const db = getDB();
+            const userDecks = db.flashcards.filter(d => d.userId === currentUser.id || currentUser.role === 'admin');
+            const grid = document.getElementById('flashcard-decks-grid');
+
+            document.getElementById('flashcard-quota-info').innerText = 
+                currentUser.plan === 'vip' 
+                    ? 'Tài khoản VIP: Bạn được tạo KHÔNG GIỚI HẠN bộ Flashcard!' 
+                    : `Tài khoản Free Trial: Đã tạo ${userDecks.length}/2 bộ flashcard.`;
+
+            grid.innerHTML = userDecks.map(deck => `
+                <div class="bg-gradient-to-br from-purple-50 to-indigo-50 border border-purple-100 rounded-3xl p-6 relative flex flex-col justify-between hover:shadow-md transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold bg-purple-200 text-purple-800 px-2.5 py-0.5 rounded-full">${deck.words.length} Từ vựng</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-lg mb-4">${deck.title}</h4>
+                    </div>
+                    <button onclick="openFlashcardViewer('${deck.id}')" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-sm transition">
+                        <i class="fa-solid fa-play mr-1"></i> Học Ngay
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function openCreateDeckModal() {
+            const db = getDB();
+            const userDecks = db.flashcards.filter(d => d.userId === currentUser.id);
+
+            // Kiểm tra giới hạn Free Trial
+            if (currentUser.plan !== 'vip' && userDecks.length >= 2) {
+                showToast('Tài khoản Free Trial chỉ được tạo tối đa 2 bộ! Hãy nâng cấp VIP.', 'warning');
+                return;
+            }
+
+            const title = prompt('Nhập tên bộ Flashcard mới:');
+            if (!title) return;
+
+            const wordsStr = prompt('Nhập danh sách từ (Định dạng: TừTiếngAnh = NghĩaTiếngViệt, mỗi từ 1 dòng):\nVí dụ:\nApple = Quả táo\nBook = Quyển sách');
+            if (!wordsStr) return;
+
+            const parsedWords = wordsStr.split('\n').map(line => {
+                const parts = line.split('=');
+                if (parts.length === 2) return { en: parts[0].trim(), vi: parts[1].trim() };
+                return null;
+            }).filter(Boolean);
+
+            if (currentUser.plan !== 'vip' && parsedWords.length > 10) {
+                showToast('Tài khoản Free chỉ được tối đa 10 từ/bộ! Đã tự động cắt còn 10 từ.', 'info');
+                parsedWords.length = 10;
+            }
+
+            const newDeck = {
+                id: 'deck_' + Date.now(),
+                userId: currentUser.id,
+                title,
+                words: parsedWords
+            };
+
+            db.flashcards.push(newDeck);
+            saveDB(db);
+            renderFlashcards();
+            showToast('Tạo bộ Flashcard mới thành công!', 'success');
+        }
+
+        function openFlashcardViewer(deckId) {
+            const db = getDB();
+            activeDeck = db.flashcards.find(d => d.id === deckId);
+            if (!activeDeck || !activeDeck.words.length) {
+                showToast('Bộ Flashcard này chưa có từ vựng nào!', 'warning');
+                return;
+            }
+
+            currentCardIndex = 0;
+            document.getElementById('flashcard-viewer').classList.remove('hidden');
+            document.getElementById('viewer-deck-title').innerText = activeDeck.title;
+            updateCardDisplay();
+        }
+
+        function closeFlashcardViewer() {
+            document.getElementById('flashcard-viewer').classList.add('hidden');
+        }
+
+        function updateCardDisplay() {
+            const card = activeDeck.words[currentCardIndex];
+            document.getElementById('viewer-progress').innerText = `Từ ${currentCardIndex + 1} / ${activeDeck.words.length}`;
+            document.getElementById('card-front-text').innerText = card.en;
+            document.getElementById('card-back-text').innerText = card.vi;
+            document.getElementById('active-flashcard').classList.remove('flipped');
+        }
+
+        function nextCard() {
+            if (currentCardIndex < activeDeck.words.length - 1) {
+                currentCardIndex++;
+                updateCardDisplay();
+            } else {
+                showToast('Bạn đã học hết từ vựng trong bộ này!', 'info');
+            }
+        }
+
+        function prevCard() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                updateCardDisplay();
+            }
+        }
+
+        /* ================= 9. TÍNH NĂNG BÀI THI & CHẤM ĐIỂM (CÓ THÔNG BÁO) ================= */
+        function renderExamsSection() {
+            const db = getDB();
+
+            // Render cho Học sinh làm bài
+            const testsList = document.getElementById('tests-available-list');
+            testsList.innerHTML = db.tests.map(test => {
+                const sub = db.submissions.find(s => s.testId === test.id && s.studentId === currentUser.id);
+                return `
+                    <div class="bg-slate-50 border border-slate-200 p-6 rounded-3xl grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-lg mb-2">${test.title}</h4>
+                            <div class="border rounded-2xl overflow-hidden bg-black aspect-video">
+                                <img src="${test.imageUrl}" class="w-full h-full object-contain">
+                            </div>
+                        </div>
+                        <div class="flex flex-col justify-between">
+                            <div>
+                                <h5 class="font-bold text-slate-700 text-sm mb-2">Ô Làm Bài Của Học Sinh</h5>
+                                ${sub && sub.graded ? `
+                                    <div class="p-4 bg-white border rounded-2xl mb-4">
+                                        <p class="text-sm font-bold ${sub.score >= 60 ? 'text-emerald-600' : 'text-red-600'}">
+                                            Kết quả: ${sub.score}/100 Điểm (${sub.score >= 60 ? 'ĐẠT - ĐƯỢC HỌC TIẾP' : 'RỚT - CẦN THI LẠI'})
+                                        </p>
+                                    </div>
+                                ` : ''}
+                                <textarea id="answer-input-${test.id}" ${sub ? 'disabled' : ''} placeholder="Nhập câu trả lời của bạn vào đây (Ví dụ: 1A, 2B, 3C...)..." class="w-full h-36 p-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">${sub ? sub.studentAnswers : ''}</textarea>
+                            </div>
+                            <div class="mt-4">
+                                ${!sub ? `
+                                    <button onclick="submitTestAnswers('${test.id}')" class="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl transition">
+                                        Gửi Bài Cho Giáo Viên Chấm
+                                    </button>
+                                ` : `
+                                    <span class="block text-center text-xs text-slate-500 font-semibold">Đã nộp bài - Đang chờ/đã nhận kết quả chấm</span>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Render cho Admin/Giáo viên chấm bài
+            if (currentUser.role === 'admin') {
+                const pendingSubs = db.submissions.filter(s => !s.graded);
+                const list = document.getElementById('submissions-to-grade-list');
+                if (!pendingSubs.length) {
+                    list.innerHTML = '<p class="text-xs text-slate-500">Chưa có bài nộp mới nào cần chấm.</p>';
+                } else {
+                    list.innerHTML = pendingSubs.map(sub => {
+                        const student = db.users.find(u => u.id === sub.studentId);
+                        const test = db.tests.find(t => t.id === sub.testId);
+                        return `
+                            <div class="bg-slate-50 p-4 border border-slate-200 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                                <div>
+                                    <span class="text-xs font-bold text-indigo-600">${student ? student.fullname : 'Học sinh'} - Đề: ${test ? test.title : ''}</span>
+                                    <p class="text-xs text-slate-600 mt-1">Nội dung bài làm: <em>"${sub.studentAnswers}"</em></p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" id="grade-score-${sub.id}" placeholder="Điểm (0-100)" class="w-28 px-3 py-1.5 border rounded-xl text-sm">
+                                    <button onclick="gradeStudentSubmission('${sub.id}')" class="px-4 py-1.5 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition">
+                                        Lưu Điểm
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        function submitTestAnswers(testId) {
+            const ans = document.getElementById(`answer-input-${testId}`).value.trim();
+            if (!ans) { showToast('Vui lòng nhập câu trả lời trước khi gửi!', 'warning'); return; }
+
+            const db = getDB();
+            db.submissions.push({
+                id: 'sub_' + Date.now(),
+                testId,
+                studentId: currentUser.id,
+                studentAnswers: ans,
+                score: null,
+                graded: false
+            });
+
+            saveDB(db);
+            renderExamsSection();
+            showToast('Đã nộp bài thi thành công! Đang chờ giáo viên chấm.', 'success');
+        }
+
+        function gradeStudentSubmission(subId) {
+            const scoreInput = document.getElementById(`grade-score-${subId}`).value;
+            if (scoreInput === '') { showToast('Vui lòng nhập điểm số!', 'warning'); return; }
+
+            const score = parseInt(scoreInput);
+            const db = getDB();
+            const sub = db.submissions.find(s => s.id === subId);
+            if (sub) {
+                sub.score = score;
+                sub.graded = true;
+                saveDB(db);
+                renderExamsSection();
+                showToast(`Đã lưu điểm ${score} cho học sinh!`, 'success');
+            }
+        }
+
+        function openCreateTestModal() {
+            const title = prompt('Nhập tên bài kiểm tra:');
+            if (!title) return;
+            const imageUrl = prompt('Nhập URL hình ảnh đề thi:', 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800&auto=format&fit=crop&q=60');
+            if (!imageUrl) return;
+
+            const db = getDB();
+            db.tests.push({ id: 'test_' + Date.now(), title, imageUrl, createdBy: currentUser.id });
+            saveDB(db);
+            renderExamsSection();
+            showToast('Đăng đề thi mới thành công!', 'success');
+        }
+
+        function checkStudentNotifications() {
+            if (currentUser.role !== 'student') return;
+            const db = getDB();
+            const myGraded = db.submissions.filter(s => s.studentId === currentUser.id && s.graded);
+            const area = document.getElementById('student-notification-area');
+
+            if (myGraded.length) {
+                area.classList.remove('hidden');
+                area.innerHTML = myGraded.map(s => `
+                    <div class="p-4 rounded-2xl border ${s.score >= 60 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-800'} flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid ${s.score >= 60 ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-red-600'} text-xl"></i>
+                            <div>
+                                <h5 class="font-bold text-sm">Thông Báo Kết Quả Chấm Điểm</h5>
+                                <p class="text-xs">Bạn đạt <strong>${s.score}/100 điểm</strong>. ${s.score >= 60 ? 'Chúc mừng bạn đã ĐẠT và được học tiếp!' : 'RẤT TIẾC: Bạn KHÔNG ĐẠT (Dưới 60đ). HÃY THI LẠI!'}</p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        /* ================= 10. THI THỬ VỚI TẢI VỀ (LỚP 6-12) ================= */
+        function renderMockTests(gradeFilter = 'all') {
+            const db = getDB();
+            const filtered = gradeFilter === 'all' ? db.mockTests : db.mockTests.filter(m => m.grade === gradeFilter);
+            const grid = document.getElementById('mock-tests-grid');
+
+            grid.innerHTML = filtered.map(m => `
+                <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between">
+                    <div>
+                        <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 text-[10px] font-bold rounded">KHỐI ${m.grade}</span>
+                        <h4 class="font-bold text-slate-800 text-sm mt-1">${m.title}</h4>
+                    </div>
+                    <button onclick="downloadMockTest('${m.title}')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i> Tải Về
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function filterMockTests() {
+            const val = document.getElementById('filter-grade-select').value;
+            renderMockTests(val);
+        }
+
+        function downloadMockTest(title) {
+            showToast(`Đang tải file đề thi: ${title}...`, 'info');
+        }
+
+        /* ================= 11. TÍNH NĂNG LỚP HỌC ONLINE TƯƠNG TÁC (TÂM HUYẾT) ================= */
+        let localStream = null;
+        let isMicOn = false;
+        let isCamOn = false;
+
+        async function toggleMic() {
+            isMicOn = !isMicOn;
+            const btn = document.getElementById('btn-toggle-mic');
+            btn.className = `w-11 h-11 rounded-xl flex items-center justify-center text-white transition ${isMicOn ? 'bg-emerald-600' : 'bg-slate-700'}`;
+            showToast(isMicOn ? 'Đã bật Micro' : 'Đã tắt Micro', 'info');
+        }
+
+        async function toggleCam() {
+            isCamOn = !isCamOn;
+            const btn = document.getElementById('btn-toggle-cam');
+            const videoEl = document.getElementById('main-video-stream');
+            const placeholder = document.getElementById('video-placeholder');
+
+            if (isCamOn) {
+                try {
+                    localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                    videoEl.srcObject = localStream;
+                    videoEl.classList.remove('hidden');
+                    placeholder.classList.add('hidden');
+                    btn.className = 'w-11 h-11 bg-emerald-600 rounded-xl flex items-center justify-center text-white transition';
+                    showToast('Đã bật Camera thành công!', 'success');
+                } catch (err) {
+                    showToast('Không thể kết nối với WebCam của máy tính!', 'error');
+                    isCamOn = false;
+                }
+            } else {
+                if (localStream) localStream.getTracks().forEach(t => t.stop());
+                videoEl.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                btn.className = 'w-11 h-11 bg-slate-700 rounded-xl flex items-center justify-center text-white transition';
+                showToast('Đã tắt Camera', 'info');
+            }
+        }
+
+        async function shareScreen() {
+            try {
+                const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+                const videoEl = document.getElementById('main-video-stream');
+                videoEl.srcObject = screenStream;
+                videoEl.classList.remove('hidden');
+                document.getElementById('video-placeholder').classList.add('hidden');
+                showToast('Đã bắt đầu Chia Sẻ Màn Hình!', 'success');
+            } catch (err) {
+                showToast('Không thể chia sẻ màn hình!', 'error');
+            }
+        }
+
+        function raiseHand() {
+            appendChatMessage('Hệ thống', `🙋‍♂️ <strong>${currentUser.fullname}</strong> đã giơ tay phát biểu!`, 'amber');
+            showToast('Bạn đã giơ tay phát biểu!', 'info');
+        }
+
+        function awardCupToAll() {
+            appendChatMessage('Giáo viên', `🏆 <strong>TẤT CẢ HỌC SINH TẠI LỚP ĐÃ NHẬN ĐƯỢC 1 CÚP VINH DANH!</strong>`, 'amber');
+            showToast('Đã trao Cup khen thưởng thành công!', 'success');
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('live-chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            // Mô phỏng độ trễ siêu nhanh 0.2 giây (200ms)
+            setTimeout(() => {
+                appendChatMessage(currentUser.fullname, text, currentUser.role === 'admin' ? 'indigo' : 'white');
+            }, 200);
+        }
+
+        function appendChatMessage(sender, msg, color = 'white') {
+            const chatBox = document.getElementById('live-chat-messages');
+            const msgEl = document.createElement('div');
+            msgEl.className = 'bg-slate-800 p-2.5 rounded-xl text-xs leading-relaxed animate-fade-in';
+            msgEl.innerHTML = `<span class="font-bold text-${color}-400">${sender}:</span> ${msg}`;
+            chatBox.appendChild(msgEl);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        /* ================= 12. CÀI ĐẶT THÔNG TIN CÁ NHÂN ================= */
+        function saveUserProfile(e) {
+            e.preventDefault();
+            const avatar = document.getElementById('profile-avatar-url').value.trim();
+            const fullname = document.getElementById('profile-fullname').value.trim();
+            const newPass = document.getElementById('profile-new-pass').value.trim();
+
+            const db = getDB();
+            const user = db.users.find(u => u.id === currentUser.id);
+
+            if (user) {
+                if (avatar) user.avatar = avatar;
+                if (fullname) user.fullname = fullname;
+                if (newPass) user.password = newPass;
+
+                currentUser = user;
+                saveDB(db);
+                initAppDashboard();
+                showToast('Cập nhật thông tin cá nhân thành công!', 'success');
+            }
+        }
+
+        // Tải dữ liệu vào Form Profile khi chuyển Tab
+        document.addEventListener('click', () => {
+            if (currentUser && !document.getElementById('tab-profile').classList.contains('hidden')) {
+                document.getElementById('profile-avatar-url').value = currentUser.avatar;
+                document.getElementById('profile-fullname').value = currentUser.fullname;
+            }
+        });
+
+        // Khởi chạy ứng dụng
+        showSection('landing');
+    </script>
+</body>
+</html>
